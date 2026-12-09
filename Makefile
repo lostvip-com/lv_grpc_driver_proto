@@ -1,9 +1,12 @@
-.PHONY: gen-all
+.PHONY: gen-all lint breaking
 
+# 统一走 buf 生成（与 buf.gen.yaml 一致，避免裸 protoc 双路径漂移）
 gen-all:
-	protoc -I=. --go_out=. --go_opt=paths=source_relative --go-grpc_out=. --go-grpc_opt=paths=source_relative ./driver/driver.proto
-	protoc -I=. --go_out=. --go_opt=paths=source_relative --go-grpc_out=. --go-grpc_opt=paths=source_relative ./device/device.proto
-	protoc -I=. --go_out=. --go_opt=paths=source_relative --go-grpc_out=. --go-grpc_opt=paths=source_relative ./data/data.proto
-	protoc -I=. --go_out=. --go_opt=paths=source_relative --go-grpc_out=. --go-grpc_opt=paths=source_relative ./health/health.proto
-	protoc -I=. --go_out=. --go_opt=paths=source_relative --go-grpc_out=. --go-grpc_opt=paths=source_relative ./product/product.proto
-	protoc -I=. --go_out=. --go_opt=paths=source_relative --go-grpc_out=. --go-grpc_opt=paths=source_relative ./alarm/alarm.proto
+	buf generate
+
+lint:
+	buf lint
+
+# 对比上一个 tag，检查协议破坏性变更
+breaking:
+	buf breaking --against ".git#tag=v1.6.0"

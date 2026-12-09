@@ -15,6 +15,7 @@ enum OperationType {
   PROPERTY_DESIRED_GET_RESPONSE = 7;
   PROPERTY_DESIRED_DELETE_RESPONSE = 8;
   CUSTOM_MQTT_PUBLISH = 9;
+  RAW_SERIAL_SEND = 10;          // 串口透传下行（平台→驱动，Subscribe 流推送）
   PROPERTY_REPORT = 20;
   PROPERTY_SET_RESPONSE = 21;
   PROPERTY_GET_RESPONSE = 22;
@@ -23,6 +24,8 @@ enum OperationType {
   DATA_BATCH_REPORT = 25;
   PROPERTY_DESIRED_GET = 26;
   PROPERTY_DESIRED_DELETE = 27;
+  RAW_SERIAL_REPORT = 28;        // 串口透传上行（驱动→平台，Report/Send）
+  RAW_SERIAL_SEND_RESPONSE = 29; // 透传下发应答（驱动→平台，配合 needAck）
 }
 
 message Point {
@@ -37,14 +40,16 @@ message Command {
   OperationType type = 1;
   string traceId = 2;
   int64  gatewayId = 3;
-  int64  deviceId = 4;
+  int64  deviceId = 4;    // 子设备ID，0 表示网关自身帧（不区分子设备）
   bool   needAck = 5;
   repeated Point points = 6;
+  bytes  payload = 7;     // 透传原始字节流（串口协议等），与 points 二选一
+  google.protobuf.Timestamp time = 8; // 采集时间；驱动断网缓冲后补报时应携带原始时间
 }
 
 message SubscribeRequest {
-  string driverName = 1;
-  string driverId = 2;
+  reserved 1, 2;           // 原 driverName(1)、string类型 driverId(2)，已移除
+  int64  driverId = 3;     // 驱动身份字段，int64 与全局一致
 }
 
 message DataResp {

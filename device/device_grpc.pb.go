@@ -19,13 +19,15 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	RpcDevice_Save_FullMethodName        = "/device.RpcDevice/Save"
-	RpcDevice_Connect_FullMethodName     = "/device.RpcDevice/Connect"
-	RpcDevice_Disconnect_FullMethodName  = "/device.RpcDevice/Disconnect"
-	RpcDevice_KeepAlive_FullMethodName   = "/device.RpcDevice/KeepAlive"
-	RpcDevice_GetStatus_FullMethodName   = "/device.RpcDevice/GetStatus"
-	RpcDevice_QueryByCode_FullMethodName = "/device.RpcDevice/QueryByCode"
-	RpcDevice_Delete_FullMethodName      = "/device.RpcDevice/Delete"
+	RpcDevice_Save_FullMethodName           = "/device.RpcDevice/Save"
+	RpcDevice_Connect_FullMethodName        = "/device.RpcDevice/Connect"
+	RpcDevice_Disconnect_FullMethodName     = "/device.RpcDevice/Disconnect"
+	RpcDevice_KeepAlive_FullMethodName      = "/device.RpcDevice/KeepAlive"
+	RpcDevice_GetStatus_FullMethodName      = "/device.RpcDevice/GetStatus"
+	RpcDevice_QueryByCode_FullMethodName    = "/device.RpcDevice/QueryByCode"
+	RpcDevice_Delete_FullMethodName         = "/device.RpcDevice/Delete"
+	RpcDevice_BatchSave_FullMethodName      = "/device.RpcDevice/BatchSave"
+	RpcDevice_BatchKeepAlive_FullMethodName = "/device.RpcDevice/BatchKeepAlive"
 )
 
 // RpcDeviceClient is the client API for RpcDevice service.
@@ -39,6 +41,8 @@ type RpcDeviceClient interface {
 	GetStatus(ctx context.Context, in *Request, opts ...grpc.CallOption) (*Response, error)
 	QueryByCode(ctx context.Context, in *Request, opts ...grpc.CallOption) (*Response, error)
 	Delete(ctx context.Context, in *Request, opts ...grpc.CallOption) (*Response, error)
+	BatchSave(ctx context.Context, in *BatchSaveRequest, opts ...grpc.CallOption) (*BatchSaveResponse, error)
+	BatchKeepAlive(ctx context.Context, in *BatchKeepAliveRequest, opts ...grpc.CallOption) (*BatchKeepAliveResponse, error)
 }
 
 type rpcDeviceClient struct {
@@ -119,6 +123,26 @@ func (c *rpcDeviceClient) Delete(ctx context.Context, in *Request, opts ...grpc.
 	return out, nil
 }
 
+func (c *rpcDeviceClient) BatchSave(ctx context.Context, in *BatchSaveRequest, opts ...grpc.CallOption) (*BatchSaveResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchSaveResponse)
+	err := c.cc.Invoke(ctx, RpcDevice_BatchSave_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *rpcDeviceClient) BatchKeepAlive(ctx context.Context, in *BatchKeepAliveRequest, opts ...grpc.CallOption) (*BatchKeepAliveResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchKeepAliveResponse)
+	err := c.cc.Invoke(ctx, RpcDevice_BatchKeepAlive_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // RpcDeviceServer is the server API for RpcDevice service.
 // All implementations must embed UnimplementedRpcDeviceServer
 // for forward compatibility.
@@ -130,6 +154,8 @@ type RpcDeviceServer interface {
 	GetStatus(context.Context, *Request) (*Response, error)
 	QueryByCode(context.Context, *Request) (*Response, error)
 	Delete(context.Context, *Request) (*Response, error)
+	BatchSave(context.Context, *BatchSaveRequest) (*BatchSaveResponse, error)
+	BatchKeepAlive(context.Context, *BatchKeepAliveRequest) (*BatchKeepAliveResponse, error)
 	mustEmbedUnimplementedRpcDeviceServer()
 }
 
@@ -160,6 +186,12 @@ func (UnimplementedRpcDeviceServer) QueryByCode(context.Context, *Request) (*Res
 }
 func (UnimplementedRpcDeviceServer) Delete(context.Context, *Request) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method Delete not implemented")
+}
+func (UnimplementedRpcDeviceServer) BatchSave(context.Context, *BatchSaveRequest) (*BatchSaveResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method BatchSave not implemented")
+}
+func (UnimplementedRpcDeviceServer) BatchKeepAlive(context.Context, *BatchKeepAliveRequest) (*BatchKeepAliveResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method BatchKeepAlive not implemented")
 }
 func (UnimplementedRpcDeviceServer) mustEmbedUnimplementedRpcDeviceServer() {}
 func (UnimplementedRpcDeviceServer) testEmbeddedByValue()                   {}
@@ -308,6 +340,42 @@ func _RpcDevice_Delete_Handler(srv interface{}, ctx context.Context, dec func(in
 	return interceptor(ctx, in, info, handler)
 }
 
+func _RpcDevice_BatchSave_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchSaveRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RpcDeviceServer).BatchSave(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RpcDevice_BatchSave_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RpcDeviceServer).BatchSave(ctx, req.(*BatchSaveRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RpcDevice_BatchKeepAlive_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchKeepAliveRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RpcDeviceServer).BatchKeepAlive(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RpcDevice_BatchKeepAlive_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RpcDeviceServer).BatchKeepAlive(ctx, req.(*BatchKeepAliveRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // RpcDevice_ServiceDesc is the grpc.ServiceDesc for RpcDevice service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -342,6 +410,14 @@ var RpcDevice_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Delete",
 			Handler:    _RpcDevice_Delete_Handler,
+		},
+		{
+			MethodName: "BatchSave",
+			Handler:    _RpcDevice_BatchSave_Handler,
+		},
+		{
+			MethodName: "BatchKeepAlive",
+			Handler:    _RpcDevice_BatchKeepAlive_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

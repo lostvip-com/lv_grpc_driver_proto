@@ -35,6 +35,7 @@ const (
 	OperationType_PROPERTY_DESIRED_GET_RESPONSE    OperationType = 7
 	OperationType_PROPERTY_DESIRED_DELETE_RESPONSE OperationType = 8
 	OperationType_CUSTOM_MQTT_PUBLISH              OperationType = 9
+	OperationType_RAW_SERIAL_SEND                  OperationType = 10 // 串口透传下行（平台→驱动，Subscribe 流推送）
 	OperationType_PROPERTY_REPORT                  OperationType = 20
 	OperationType_PROPERTY_SET_RESPONSE            OperationType = 21
 	OperationType_PROPERTY_GET_RESPONSE            OperationType = 22
@@ -43,6 +44,8 @@ const (
 	OperationType_DATA_BATCH_REPORT                OperationType = 25
 	OperationType_PROPERTY_DESIRED_GET             OperationType = 26
 	OperationType_PROPERTY_DESIRED_DELETE          OperationType = 27
+	OperationType_RAW_SERIAL_REPORT                OperationType = 28 // 串口透传上行（驱动→平台，Report/Send）
+	OperationType_RAW_SERIAL_SEND_RESPONSE         OperationType = 29 // 透传下发应答（驱动→平台，配合 needAck）
 )
 
 // Enum value maps for OperationType.
@@ -58,6 +61,7 @@ var (
 		7:  "PROPERTY_DESIRED_GET_RESPONSE",
 		8:  "PROPERTY_DESIRED_DELETE_RESPONSE",
 		9:  "CUSTOM_MQTT_PUBLISH",
+		10: "RAW_SERIAL_SEND",
 		20: "PROPERTY_REPORT",
 		21: "PROPERTY_SET_RESPONSE",
 		22: "PROPERTY_GET_RESPONSE",
@@ -66,6 +70,8 @@ var (
 		25: "DATA_BATCH_REPORT",
 		26: "PROPERTY_DESIRED_GET",
 		27: "PROPERTY_DESIRED_DELETE",
+		28: "RAW_SERIAL_REPORT",
+		29: "RAW_SERIAL_SEND_RESPONSE",
 	}
 	OperationType_value = map[string]int32{
 		"UNSPECIFIED":                      0,
@@ -78,6 +84,7 @@ var (
 		"PROPERTY_DESIRED_GET_RESPONSE":    7,
 		"PROPERTY_DESIRED_DELETE_RESPONSE": 8,
 		"CUSTOM_MQTT_PUBLISH":              9,
+		"RAW_SERIAL_SEND":                  10,
 		"PROPERTY_REPORT":                  20,
 		"PROPERTY_SET_RESPONSE":            21,
 		"PROPERTY_GET_RESPONSE":            22,
@@ -86,6 +93,8 @@ var (
 		"DATA_BATCH_REPORT":                25,
 		"PROPERTY_DESIRED_GET":             26,
 		"PROPERTY_DESIRED_DELETE":          27,
+		"RAW_SERIAL_REPORT":                28,
+		"RAW_SERIAL_SEND_RESPONSE":         29,
 	}
 )
 
@@ -197,9 +206,11 @@ type Command struct {
 	Type          OperationType          `protobuf:"varint,1,opt,name=type,proto3,enum=data.OperationType" json:"type,omitempty"`
 	TraceId       string                 `protobuf:"bytes,2,opt,name=traceId,proto3" json:"traceId,omitempty"`
 	GatewayId     int64                  `protobuf:"varint,3,opt,name=gatewayId,proto3" json:"gatewayId,omitempty"`
-	DeviceId      int64                  `protobuf:"varint,4,opt,name=deviceId,proto3" json:"deviceId,omitempty"`
+	DeviceId      int64                  `protobuf:"varint,4,opt,name=deviceId,proto3" json:"deviceId,omitempty"` // 子设备ID，0 表示网关自身帧（不区分子设备）
 	NeedAck       bool                   `protobuf:"varint,5,opt,name=needAck,proto3" json:"needAck,omitempty"`
 	Points        []*Point               `protobuf:"bytes,6,rep,name=points,proto3" json:"points,omitempty"`
+	Payload       []byte                 `protobuf:"bytes,7,opt,name=payload,proto3" json:"payload,omitempty"` // 透传原始字节流（串口协议等），与 points 二选一
+	Time          *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=time,proto3" json:"time,omitempty"`       // 采集时间；驱动断网缓冲后补报时应携带原始时间
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -276,10 +287,23 @@ func (x *Command) GetPoints() []*Point {
 	return nil
 }
 
+func (x *Command) GetPayload() []byte {
+	if x != nil {
+		return x.Payload
+	}
+	return nil
+}
+
+func (x *Command) GetTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Time
+	}
+	return nil
+}
+
 type SubscribeRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	DriverName    string                 `protobuf:"bytes,1,opt,name=driverName,proto3" json:"driverName,omitempty"`
-	DriverId      string                 `protobuf:"bytes,2,opt,name=driverId,proto3" json:"driverId,omitempty"`
+	DriverId      int64                  `protobuf:"varint,3,opt,name=driverId,proto3" json:"driverId,omitempty"` // 驱动身份字段，int64 与全局一致
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -314,18 +338,11 @@ func (*SubscribeRequest) Descriptor() ([]byte, []int) {
 	return file_data_data_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *SubscribeRequest) GetDriverName() string {
-	if x != nil {
-		return x.DriverName
-	}
-	return ""
-}
-
-func (x *SubscribeRequest) GetDriverId() string {
+func (x *SubscribeRequest) GetDriverId() int64 {
 	if x != nil {
 		return x.DriverId
 	}
-	return ""
+	return 0
 }
 
 type DataResp struct {
@@ -666,19 +683,18 @@ const file_data_data_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value\x12.\n" +
 	"\x04time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x04time\x12\x1a\n" +
 	"\bdataType\x18\x04 \x01(\tR\bdataType\x12\x12\n" +
-	"\x04rate\x18\x05 \x01(\tR\x04rate\"\xc5\x01\n" +
+	"\x04rate\x18\x05 \x01(\tR\x04rate\"\x8f\x02\n" +
 	"\aCommand\x12'\n" +
 	"\x04type\x18\x01 \x01(\x0e2\x13.data.OperationTypeR\x04type\x12\x18\n" +
 	"\atraceId\x18\x02 \x01(\tR\atraceId\x12\x1c\n" +
 	"\tgatewayId\x18\x03 \x01(\x03R\tgatewayId\x12\x1a\n" +
 	"\bdeviceId\x18\x04 \x01(\x03R\bdeviceId\x12\x18\n" +
 	"\aneedAck\x18\x05 \x01(\bR\aneedAck\x12#\n" +
-	"\x06points\x18\x06 \x03(\v2\v.data.PointR\x06points\"N\n" +
-	"\x10SubscribeRequest\x12\x1e\n" +
-	"\n" +
-	"driverName\x18\x01 \x01(\tR\n" +
-	"driverName\x12\x1a\n" +
-	"\bdriverId\x18\x02 \x01(\tR\bdriverId\"z\n" +
+	"\x06points\x18\x06 \x03(\v2\v.data.PointR\x06points\x12\x18\n" +
+	"\apayload\x18\a \x01(\fR\apayload\x12.\n" +
+	"\x04time\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\x04time\":\n" +
+	"\x10SubscribeRequest\x12\x1a\n" +
+	"\bdriverId\x18\x03 \x01(\x03R\bdriverIdJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03\"z\n" +
 	"\bDataResp\x12\x18\n" +
 	"\atraceId\x18\x01 \x01(\tR\atraceId\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x12\n" +
@@ -705,7 +721,7 @@ const file_data_data_proto_rawDesc = "" +
 	"\asuccess\x18\x05 \x01(\bR\asuccess\x12\x16\n" +
 	"\x06output\x18\x06 \x01(\tR\x06output\x12\x12\n" +
 	"\x04code\x18\a \x01(\x05R\x04code\x12\x10\n" +
-	"\x03msg\x18\b \x01(\tR\x03msg*\xdd\x03\n" +
+	"\x03msg\x18\b \x01(\tR\x03msg*\xa7\x04\n" +
 	"\rOperationType\x12\x0f\n" +
 	"\vUNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fPROPERTY_SET\x10\x01\x12\x10\n" +
@@ -717,6 +733,8 @@ const file_data_data_proto_rawDesc = "" +
 	"\x1dPROPERTY_DESIRED_GET_RESPONSE\x10\a\x12$\n" +
 	" PROPERTY_DESIRED_DELETE_RESPONSE\x10\b\x12\x17\n" +
 	"\x13CUSTOM_MQTT_PUBLISH\x10\t\x12\x13\n" +
+	"\x0fRAW_SERIAL_SEND\x10\n" +
+	"\x12\x13\n" +
 	"\x0fPROPERTY_REPORT\x10\x14\x12\x19\n" +
 	"\x15PROPERTY_SET_RESPONSE\x10\x15\x12\x19\n" +
 	"\x15PROPERTY_GET_RESPONSE\x10\x16\x12\x1c\n" +
@@ -724,7 +742,9 @@ const file_data_data_proto_rawDesc = "" +
 	"\fEVENT_REPORT\x10\x18\x12\x15\n" +
 	"\x11DATA_BATCH_REPORT\x10\x19\x12\x18\n" +
 	"\x14PROPERTY_DESIRED_GET\x10\x1a\x12\x1b\n" +
-	"\x17PROPERTY_DESIRED_DELETE\x10\x1b2\xcb\x01\n" +
+	"\x17PROPERTY_DESIRED_DELETE\x10\x1b\x12\x15\n" +
+	"\x11RAW_SERIAL_REPORT\x10\x1c\x12\x1c\n" +
+	"\x18RAW_SERIAL_SEND_RESPONSE\x10\x1d2\xcb\x01\n" +
 	"\vDataService\x12'\n" +
 	"\x04Send\x12\r.data.Command\x1a\x0e.data.DataResp\"\x00\x12)\n" +
 	"\x06Report\x12\r.data.Command\x1a\x0e.data.DataResp\"\x00\x120\n" +
@@ -758,24 +778,25 @@ var file_data_data_proto_goTypes = []any{
 	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
 }
 var file_data_data_proto_depIdxs = []int32{
-	8, // 0: data.Point.time:type_name -> google.protobuf.Timestamp
-	0, // 1: data.Command.type:type_name -> data.OperationType
-	1, // 2: data.Command.points:type_name -> data.Point
-	2, // 3: data.ReportSet.commands:type_name -> data.Command
-	1, // 4: data.InvocationRequest.input:type_name -> data.Point
-	2, // 5: data.DataService.Send:input_type -> data.Command
-	2, // 6: data.DataService.Report:input_type -> data.Command
-	5, // 7: data.DataService.BatchReport:input_type -> data.ReportSet
-	3, // 8: data.DataService.Subscribe:input_type -> data.SubscribeRequest
-	4, // 9: data.DataService.Send:output_type -> data.DataResp
-	4, // 10: data.DataService.Report:output_type -> data.DataResp
-	4, // 11: data.DataService.BatchReport:output_type -> data.DataResp
-	2, // 12: data.DataService.Subscribe:output_type -> data.Command
-	9, // [9:13] is the sub-list for method output_type
-	5, // [5:9] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	8,  // 0: data.Point.time:type_name -> google.protobuf.Timestamp
+	0,  // 1: data.Command.type:type_name -> data.OperationType
+	1,  // 2: data.Command.points:type_name -> data.Point
+	8,  // 3: data.Command.time:type_name -> google.protobuf.Timestamp
+	2,  // 4: data.ReportSet.commands:type_name -> data.Command
+	1,  // 5: data.InvocationRequest.input:type_name -> data.Point
+	2,  // 6: data.DataService.Send:input_type -> data.Command
+	2,  // 7: data.DataService.Report:input_type -> data.Command
+	5,  // 8: data.DataService.BatchReport:input_type -> data.ReportSet
+	3,  // 9: data.DataService.Subscribe:input_type -> data.SubscribeRequest
+	4,  // 10: data.DataService.Send:output_type -> data.DataResp
+	4,  // 11: data.DataService.Report:output_type -> data.DataResp
+	4,  // 12: data.DataService.BatchReport:output_type -> data.DataResp
+	2,  // 13: data.DataService.Subscribe:output_type -> data.Command
+	10, // [10:14] is the sub-list for method output_type
+	6,  // [6:10] is the sub-list for method input_type
+	6,  // [6:6] is the sub-list for extension type_name
+	6,  // [6:6] is the sub-list for extension extendee
+	0,  // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_data_data_proto_init() }

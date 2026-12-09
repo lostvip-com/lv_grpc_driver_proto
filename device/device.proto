@@ -25,11 +25,48 @@ message Device {
 
 message Request {
   string traceId = 1;
-  string driverName = 2;
+  reserved 2;              // 原 driverName，已移除，身份统一用 driverId
+  int64  driverId = 5;     // 驱动身份字段
   oneof param {
     int64     deviceId = 3;
     Device device = 4;
   }
+}
+
+// 批量操作中的逐设备结果
+message BatchResultItem {
+  int64  deviceId = 1;
+  string deviceCode = 2;
+  bool   success = 3;
+  string msg = 4;
+}
+
+message BatchSaveRequest {
+  string traceId = 1;
+  int64  driverId = 2;
+  repeated Device devices = 3;   // Device 自带 gatewayId
+}
+
+message BatchSaveResponse {
+  string traceId = 1;
+  string msg = 2;
+  int32  code = 3;
+  bool   success = 4;            // 全部成功才为 true
+  repeated BatchResultItem results = 5;
+}
+
+message BatchKeepAliveRequest {
+  string traceId = 1;
+  int64  driverId = 2;
+  repeated int64 deviceIds = 3;  // 高频操作，用 ID 列表保性能
+}
+
+message BatchKeepAliveResponse {
+  string traceId = 1;
+  string msg = 2;
+  int32  code = 3;
+  bool   success = 4;
+  repeated BatchResultItem results = 5;
 }
 
 message Response {
@@ -54,4 +91,7 @@ service RpcDevice {
   rpc GetStatus(Request) returns (Response) {}
   rpc QueryByCode(Request) returns (Response) {}
   rpc Delete(Request) returns (Response) {}
+
+  rpc BatchSave(BatchSaveRequest) returns (BatchSaveResponse) {}
+  rpc BatchKeepAlive(BatchKeepAliveRequest) returns (BatchKeepAliveResponse) {}
 }

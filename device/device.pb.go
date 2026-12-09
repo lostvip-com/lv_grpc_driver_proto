@@ -177,9 +177,9 @@ func (x *Device) GetGatewayId() int64 {
 }
 
 type Request struct {
-	state      protoimpl.MessageState `protogen:"open.v1"`
-	TraceId    string                 `protobuf:"bytes,1,opt,name=traceId,proto3" json:"traceId,omitempty"`
-	DriverName string                 `protobuf:"bytes,2,opt,name=driverName,proto3" json:"driverName,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	TraceId  string                 `protobuf:"bytes,1,opt,name=traceId,proto3" json:"traceId,omitempty"`
+	DriverId int64                  `protobuf:"varint,5,opt,name=driverId,proto3" json:"driverId,omitempty"` // 驱动身份字段
 	// Types that are valid to be assigned to Param:
 	//
 	//	*Request_DeviceId
@@ -226,11 +226,11 @@ func (x *Request) GetTraceId() string {
 	return ""
 }
 
-func (x *Request) GetDriverName() string {
+func (x *Request) GetDriverId() int64 {
 	if x != nil {
-		return x.DriverName
+		return x.DriverId
 	}
-	return ""
+	return 0
 }
 
 func (x *Request) GetParam() isRequest_Param {
@@ -274,6 +274,347 @@ func (*Request_DeviceId) isRequest_Param() {}
 
 func (*Request_Device) isRequest_Param() {}
 
+// 批量操作中的逐设备结果
+type BatchResultItem struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	DeviceId      int64                  `protobuf:"varint,1,opt,name=deviceId,proto3" json:"deviceId,omitempty"`
+	DeviceCode    string                 `protobuf:"bytes,2,opt,name=deviceCode,proto3" json:"deviceCode,omitempty"`
+	Success       bool                   `protobuf:"varint,3,opt,name=success,proto3" json:"success,omitempty"`
+	Msg           string                 `protobuf:"bytes,4,opt,name=msg,proto3" json:"msg,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchResultItem) Reset() {
+	*x = BatchResultItem{}
+	mi := &file_device_device_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchResultItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchResultItem) ProtoMessage() {}
+
+func (x *BatchResultItem) ProtoReflect() protoreflect.Message {
+	mi := &file_device_device_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchResultItem.ProtoReflect.Descriptor instead.
+func (*BatchResultItem) Descriptor() ([]byte, []int) {
+	return file_device_device_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *BatchResultItem) GetDeviceId() int64 {
+	if x != nil {
+		return x.DeviceId
+	}
+	return 0
+}
+
+func (x *BatchResultItem) GetDeviceCode() string {
+	if x != nil {
+		return x.DeviceCode
+	}
+	return ""
+}
+
+func (x *BatchResultItem) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
+func (x *BatchResultItem) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+type BatchSaveRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TraceId       string                 `protobuf:"bytes,1,opt,name=traceId,proto3" json:"traceId,omitempty"`
+	DriverId      int64                  `protobuf:"varint,2,opt,name=driverId,proto3" json:"driverId,omitempty"`
+	Devices       []*Device              `protobuf:"bytes,3,rep,name=devices,proto3" json:"devices,omitempty"` // Device 自带 gatewayId
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchSaveRequest) Reset() {
+	*x = BatchSaveRequest{}
+	mi := &file_device_device_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchSaveRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchSaveRequest) ProtoMessage() {}
+
+func (x *BatchSaveRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_device_device_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchSaveRequest.ProtoReflect.Descriptor instead.
+func (*BatchSaveRequest) Descriptor() ([]byte, []int) {
+	return file_device_device_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *BatchSaveRequest) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *BatchSaveRequest) GetDriverId() int64 {
+	if x != nil {
+		return x.DriverId
+	}
+	return 0
+}
+
+func (x *BatchSaveRequest) GetDevices() []*Device {
+	if x != nil {
+		return x.Devices
+	}
+	return nil
+}
+
+type BatchSaveResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TraceId       string                 `protobuf:"bytes,1,opt,name=traceId,proto3" json:"traceId,omitempty"`
+	Msg           string                 `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	Code          int32                  `protobuf:"varint,3,opt,name=code,proto3" json:"code,omitempty"`
+	Success       bool                   `protobuf:"varint,4,opt,name=success,proto3" json:"success,omitempty"` // 全部成功才为 true
+	Results       []*BatchResultItem     `protobuf:"bytes,5,rep,name=results,proto3" json:"results,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchSaveResponse) Reset() {
+	*x = BatchSaveResponse{}
+	mi := &file_device_device_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchSaveResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchSaveResponse) ProtoMessage() {}
+
+func (x *BatchSaveResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_device_device_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchSaveResponse.ProtoReflect.Descriptor instead.
+func (*BatchSaveResponse) Descriptor() ([]byte, []int) {
+	return file_device_device_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *BatchSaveResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *BatchSaveResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *BatchSaveResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *BatchSaveResponse) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
+func (x *BatchSaveResponse) GetResults() []*BatchResultItem {
+	if x != nil {
+		return x.Results
+	}
+	return nil
+}
+
+type BatchKeepAliveRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TraceId       string                 `protobuf:"bytes,1,opt,name=traceId,proto3" json:"traceId,omitempty"`
+	DriverId      int64                  `protobuf:"varint,2,opt,name=driverId,proto3" json:"driverId,omitempty"`
+	DeviceIds     []int64                `protobuf:"varint,3,rep,packed,name=deviceIds,proto3" json:"deviceIds,omitempty"` // 高频操作，用 ID 列表保性能
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchKeepAliveRequest) Reset() {
+	*x = BatchKeepAliveRequest{}
+	mi := &file_device_device_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchKeepAliveRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchKeepAliveRequest) ProtoMessage() {}
+
+func (x *BatchKeepAliveRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_device_device_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchKeepAliveRequest.ProtoReflect.Descriptor instead.
+func (*BatchKeepAliveRequest) Descriptor() ([]byte, []int) {
+	return file_device_device_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *BatchKeepAliveRequest) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *BatchKeepAliveRequest) GetDriverId() int64 {
+	if x != nil {
+		return x.DriverId
+	}
+	return 0
+}
+
+func (x *BatchKeepAliveRequest) GetDeviceIds() []int64 {
+	if x != nil {
+		return x.DeviceIds
+	}
+	return nil
+}
+
+type BatchKeepAliveResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TraceId       string                 `protobuf:"bytes,1,opt,name=traceId,proto3" json:"traceId,omitempty"`
+	Msg           string                 `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	Code          int32                  `protobuf:"varint,3,opt,name=code,proto3" json:"code,omitempty"`
+	Success       bool                   `protobuf:"varint,4,opt,name=success,proto3" json:"success,omitempty"`
+	Results       []*BatchResultItem     `protobuf:"bytes,5,rep,name=results,proto3" json:"results,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchKeepAliveResponse) Reset() {
+	*x = BatchKeepAliveResponse{}
+	mi := &file_device_device_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchKeepAliveResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchKeepAliveResponse) ProtoMessage() {}
+
+func (x *BatchKeepAliveResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_device_device_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchKeepAliveResponse.ProtoReflect.Descriptor instead.
+func (*BatchKeepAliveResponse) Descriptor() ([]byte, []int) {
+	return file_device_device_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *BatchKeepAliveResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *BatchKeepAliveResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *BatchKeepAliveResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *BatchKeepAliveResponse) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
+func (x *BatchKeepAliveResponse) GetResults() []*BatchResultItem {
+	if x != nil {
+		return x.Results
+	}
+	return nil
+}
+
 type Response struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	TraceId string                 `protobuf:"bytes,1,opt,name=traceId,proto3" json:"traceId,omitempty"`
@@ -292,7 +633,7 @@ type Response struct {
 
 func (x *Response) Reset() {
 	*x = Response{}
-	mi := &file_device_device_proto_msgTypes[2]
+	mi := &file_device_device_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -304,7 +645,7 @@ func (x *Response) String() string {
 func (*Response) ProtoMessage() {}
 
 func (x *Response) ProtoReflect() protoreflect.Message {
-	mi := &file_device_device_proto_msgTypes[2]
+	mi := &file_device_device_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -317,7 +658,7 @@ func (x *Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Response.ProtoReflect.Descriptor instead.
 func (*Response) Descriptor() ([]byte, []int) {
-	return file_device_device_proto_rawDescGZIP(), []int{2}
+	return file_device_device_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *Response) GetTraceId() string {
@@ -415,15 +756,40 @@ const file_device_device_proto_rawDesc = "" +
 	"\n" +
 	"ExtraEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x94\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x96\x01\n" +
 	"\aRequest\x12\x18\n" +
-	"\atraceId\x18\x01 \x01(\tR\atraceId\x12\x1e\n" +
-	"\n" +
-	"driverName\x18\x02 \x01(\tR\n" +
-	"driverName\x12\x1c\n" +
+	"\atraceId\x18\x01 \x01(\tR\atraceId\x12\x1a\n" +
+	"\bdriverId\x18\x05 \x01(\x03R\bdriverId\x12\x1c\n" +
 	"\bdeviceId\x18\x03 \x01(\x03H\x00R\bdeviceId\x12(\n" +
 	"\x06device\x18\x04 \x01(\v2\x0e.device.DeviceH\x00R\x06deviceB\a\n" +
-	"\x05param\"\xdd\x01\n" +
+	"\x05paramJ\x04\b\x02\x10\x03\"y\n" +
+	"\x0fBatchResultItem\x12\x1a\n" +
+	"\bdeviceId\x18\x01 \x01(\x03R\bdeviceId\x12\x1e\n" +
+	"\n" +
+	"deviceCode\x18\x02 \x01(\tR\n" +
+	"deviceCode\x12\x18\n" +
+	"\asuccess\x18\x03 \x01(\bR\asuccess\x12\x10\n" +
+	"\x03msg\x18\x04 \x01(\tR\x03msg\"r\n" +
+	"\x10BatchSaveRequest\x12\x18\n" +
+	"\atraceId\x18\x01 \x01(\tR\atraceId\x12\x1a\n" +
+	"\bdriverId\x18\x02 \x01(\x03R\bdriverId\x12(\n" +
+	"\adevices\x18\x03 \x03(\v2\x0e.device.DeviceR\adevices\"\xa0\x01\n" +
+	"\x11BatchSaveResponse\x12\x18\n" +
+	"\atraceId\x18\x01 \x01(\tR\atraceId\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x12\n" +
+	"\x04code\x18\x03 \x01(\x05R\x04code\x12\x18\n" +
+	"\asuccess\x18\x04 \x01(\bR\asuccess\x121\n" +
+	"\aresults\x18\x05 \x03(\v2\x17.device.BatchResultItemR\aresults\"k\n" +
+	"\x15BatchKeepAliveRequest\x12\x18\n" +
+	"\atraceId\x18\x01 \x01(\tR\atraceId\x12\x1a\n" +
+	"\bdriverId\x18\x02 \x01(\x03R\bdriverId\x12\x1c\n" +
+	"\tdeviceIds\x18\x03 \x03(\x03R\tdeviceIds\"\xa5\x01\n" +
+	"\x16BatchKeepAliveResponse\x12\x18\n" +
+	"\atraceId\x18\x01 \x01(\tR\atraceId\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x12\n" +
+	"\x04code\x18\x03 \x01(\x05R\x04code\x12\x18\n" +
+	"\asuccess\x18\x04 \x01(\bR\asuccess\x121\n" +
+	"\aresults\x18\x05 \x03(\v2\x17.device.BatchResultItemR\aresults\"\xdd\x01\n" +
 	"\bResponse\x12\x18\n" +
 	"\atraceId\x18\x01 \x01(\tR\atraceId\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x12\n" +
@@ -439,7 +805,7 @@ const file_device_device_proto_rawDesc = "" +
 	"\x06ONLINE\x10\x01\x12\f\n" +
 	"\bINACTIVE\x10\x02\x12\v\n" +
 	"\aDISABLE\x10\x03\x12\v\n" +
-	"\aUNKNOWN\x10\x042\xe2\x02\n" +
+	"\aUNKNOWN\x10\x042\xf9\x03\n" +
 	"\tRpcDevice\x12+\n" +
 	"\x04Save\x12\x0f.device.Request\x1a\x10.device.Response\"\x00\x12.\n" +
 	"\aConnect\x12\x0f.device.Request\x1a\x10.device.Response\"\x00\x121\n" +
@@ -448,7 +814,9 @@ const file_device_device_proto_rawDesc = "" +
 	"\tKeepAlive\x12\x0f.device.Request\x1a\x10.device.Response\"\x00\x120\n" +
 	"\tGetStatus\x12\x0f.device.Request\x1a\x10.device.Response\"\x00\x122\n" +
 	"\vQueryByCode\x12\x0f.device.Request\x1a\x10.device.Response\"\x00\x12-\n" +
-	"\x06Delete\x12\x0f.device.Request\x1a\x10.device.Response\"\x00B\x85\x01\n" +
+	"\x06Delete\x12\x0f.device.Request\x1a\x10.device.Response\"\x00\x12B\n" +
+	"\tBatchSave\x12\x18.device.BatchSaveRequest\x1a\x19.device.BatchSaveResponse\"\x00\x12Q\n" +
+	"\x0eBatchKeepAlive\x12\x1d.device.BatchKeepAliveRequest\x1a\x1e.device.BatchKeepAliveResponse\"\x00B\x85\x01\n" +
 	"\n" +
 	"com.deviceB\vDeviceProtoP\x01Z2github.com/lostvip-com/lv_grpc_driver_proto/device\xa2\x02\x03DXX\xaa\x02\x06Device\xca\x02\x06Device\xe2\x02\x12Device\\GPBMetadata\xea\x02\x06Deviceb\x06proto3"
 
@@ -465,38 +833,50 @@ func file_device_device_proto_rawDescGZIP() []byte {
 }
 
 var file_device_device_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_device_device_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_device_device_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_device_device_proto_goTypes = []any{
-	(ConnectStatus)(0), // 0: device.ConnectStatus
-	(*Device)(nil),     // 1: device.Device
-	(*Request)(nil),    // 2: device.Request
-	(*Response)(nil),   // 3: device.Response
-	nil,                // 4: device.Device.ExtraEntry
+	(ConnectStatus)(0),             // 0: device.ConnectStatus
+	(*Device)(nil),                 // 1: device.Device
+	(*Request)(nil),                // 2: device.Request
+	(*BatchResultItem)(nil),        // 3: device.BatchResultItem
+	(*BatchSaveRequest)(nil),       // 4: device.BatchSaveRequest
+	(*BatchSaveResponse)(nil),      // 5: device.BatchSaveResponse
+	(*BatchKeepAliveRequest)(nil),  // 6: device.BatchKeepAliveRequest
+	(*BatchKeepAliveResponse)(nil), // 7: device.BatchKeepAliveResponse
+	(*Response)(nil),               // 8: device.Response
+	nil,                            // 9: device.Device.ExtraEntry
 }
 var file_device_device_proto_depIdxs = []int32{
-	4,  // 0: device.Device.extra:type_name -> device.Device.ExtraEntry
+	9,  // 0: device.Device.extra:type_name -> device.Device.ExtraEntry
 	1,  // 1: device.Request.device:type_name -> device.Device
-	0,  // 2: device.Response.status:type_name -> device.ConnectStatus
-	1,  // 3: device.Response.device:type_name -> device.Device
-	2,  // 4: device.RpcDevice.Save:input_type -> device.Request
-	2,  // 5: device.RpcDevice.Connect:input_type -> device.Request
-	2,  // 6: device.RpcDevice.Disconnect:input_type -> device.Request
-	2,  // 7: device.RpcDevice.KeepAlive:input_type -> device.Request
-	2,  // 8: device.RpcDevice.GetStatus:input_type -> device.Request
-	2,  // 9: device.RpcDevice.QueryByCode:input_type -> device.Request
-	2,  // 10: device.RpcDevice.Delete:input_type -> device.Request
-	3,  // 11: device.RpcDevice.Save:output_type -> device.Response
-	3,  // 12: device.RpcDevice.Connect:output_type -> device.Response
-	3,  // 13: device.RpcDevice.Disconnect:output_type -> device.Response
-	3,  // 14: device.RpcDevice.KeepAlive:output_type -> device.Response
-	3,  // 15: device.RpcDevice.GetStatus:output_type -> device.Response
-	3,  // 16: device.RpcDevice.QueryByCode:output_type -> device.Response
-	3,  // 17: device.RpcDevice.Delete:output_type -> device.Response
-	11, // [11:18] is the sub-list for method output_type
-	4,  // [4:11] is the sub-list for method input_type
-	4,  // [4:4] is the sub-list for extension type_name
-	4,  // [4:4] is the sub-list for extension extendee
-	0,  // [0:4] is the sub-list for field type_name
+	1,  // 2: device.BatchSaveRequest.devices:type_name -> device.Device
+	3,  // 3: device.BatchSaveResponse.results:type_name -> device.BatchResultItem
+	3,  // 4: device.BatchKeepAliveResponse.results:type_name -> device.BatchResultItem
+	0,  // 5: device.Response.status:type_name -> device.ConnectStatus
+	1,  // 6: device.Response.device:type_name -> device.Device
+	2,  // 7: device.RpcDevice.Save:input_type -> device.Request
+	2,  // 8: device.RpcDevice.Connect:input_type -> device.Request
+	2,  // 9: device.RpcDevice.Disconnect:input_type -> device.Request
+	2,  // 10: device.RpcDevice.KeepAlive:input_type -> device.Request
+	2,  // 11: device.RpcDevice.GetStatus:input_type -> device.Request
+	2,  // 12: device.RpcDevice.QueryByCode:input_type -> device.Request
+	2,  // 13: device.RpcDevice.Delete:input_type -> device.Request
+	4,  // 14: device.RpcDevice.BatchSave:input_type -> device.BatchSaveRequest
+	6,  // 15: device.RpcDevice.BatchKeepAlive:input_type -> device.BatchKeepAliveRequest
+	8,  // 16: device.RpcDevice.Save:output_type -> device.Response
+	8,  // 17: device.RpcDevice.Connect:output_type -> device.Response
+	8,  // 18: device.RpcDevice.Disconnect:output_type -> device.Response
+	8,  // 19: device.RpcDevice.KeepAlive:output_type -> device.Response
+	8,  // 20: device.RpcDevice.GetStatus:output_type -> device.Response
+	8,  // 21: device.RpcDevice.QueryByCode:output_type -> device.Response
+	8,  // 22: device.RpcDevice.Delete:output_type -> device.Response
+	5,  // 23: device.RpcDevice.BatchSave:output_type -> device.BatchSaveResponse
+	7,  // 24: device.RpcDevice.BatchKeepAlive:output_type -> device.BatchKeepAliveResponse
+	16, // [16:25] is the sub-list for method output_type
+	7,  // [7:16] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_device_device_proto_init() }
@@ -508,7 +888,7 @@ func file_device_device_proto_init() {
 		(*Request_DeviceId)(nil),
 		(*Request_Device)(nil),
 	}
-	file_device_device_proto_msgTypes[2].OneofWrappers = []any{
+	file_device_device_proto_msgTypes[7].OneofWrappers = []any{
 		(*Response_Status)(nil),
 		(*Response_Device)(nil),
 	}
@@ -518,7 +898,7 @@ func file_device_device_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_device_device_proto_rawDesc), len(file_device_device_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   4,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
