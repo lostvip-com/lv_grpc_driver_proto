@@ -20,6 +20,7 @@ message Device {
   string secret = 6;
   map<string, string> extra = 7;
   int64  gatewayId = 8;
+  int64  groupId = 9;    // 所属分组ID，0 表示未分组
 }
 
 
@@ -84,8 +85,8 @@ message Response {
 service RpcDevice {
   rpc Save(Request) returns (Response) {}
 
-  rpc Connect(Request) returns (Response) {}
-  rpc Disconnect(Request) returns (Response) {}
+  rpc Online(Request) returns (Response) {}     // 设备上线（原 Connect，状态上报语义）
+  rpc Offline(Request) returns (Response) {}    // 设备离线（原 Disconnect）
   rpc KeepAlive(Request) returns (Response) {}
 
   rpc GetStatus(Request) returns (Response) {}

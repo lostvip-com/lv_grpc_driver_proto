@@ -8,6 +8,7 @@
 |-------|------|------|
 | driver | DriverInstanceService | 驱动注册 / 心跳 / 注销 |
 | device | RpcDevice | 设备注册、连接管理、状态查询；批量注册、批量心跳 |
+| group | RpcGroup | 设备分组查询（树形，按名称过滤） |
 | data | DataService | 物模型数据 + 串口透传的上报 / 下发 / 订阅推送 |
 | alarm | AlarmService | 告警上报（单条 / 批量） |
 | product | RpcProduct | 物模型（属性 / 服务 / 事件）加载 |
@@ -67,4 +68,4 @@ make breaking     # 对比 v1.5.1 检查破坏性变更；发新 tag 后请更�
 * 返回**逐设备结果**（`BatchResultItem`）：部分失败不影响其他设备，调用方可针对性重试
 * `success=false` 仅当整批全部失败；单条失败看 `results[].success`
 * 建议每批 ≤ **500** 条（gRPC 默认单消息 4MB 上限），超过请分批
-* 设备离线单独调用 `Disconnect` 下线即可，平台侧有缓存兜底
+* 设备离线单独调用 `Offline` 下线即可，平台侧有缓存兜底

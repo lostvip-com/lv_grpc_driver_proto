@@ -86,6 +86,7 @@ type Device struct {
 	Secret        string                 `protobuf:"bytes,6,opt,name=secret,proto3" json:"secret,omitempty"`
 	Extra         map[string]string      `protobuf:"bytes,7,rep,name=extra,proto3" json:"extra,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	GatewayId     int64                  `protobuf:"varint,8,opt,name=gatewayId,proto3" json:"gatewayId,omitempty"`
+	GroupId       int64                  `protobuf:"varint,9,opt,name=groupId,proto3" json:"groupId,omitempty"` // 所属分组ID，0 表示未分组
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -172,6 +173,13 @@ func (x *Device) GetExtra() map[string]string {
 func (x *Device) GetGatewayId() int64 {
 	if x != nil {
 		return x.GatewayId
+	}
+	return 0
+}
+
+func (x *Device) GetGroupId() int64 {
+	if x != nil {
+		return x.GroupId
 	}
 	return 0
 }
@@ -741,7 +749,7 @@ var File_device_device_proto protoreflect.FileDescriptor
 
 const file_device_device_proto_rawDesc = "" +
 	"\n" +
-	"\x13device/device.proto\x12\x06device\"\xa9\x02\n" +
+	"\x13device/device.proto\x12\x06device\"\xc3\x02\n" +
 	"\x06Device\x12\x18\n" +
 	"\atraceId\x18\x01 \x01(\tR\atraceId\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\x03R\x02id\x12\x12\n" +
@@ -752,7 +760,8 @@ const file_device_device_proto_rawDesc = "" +
 	"deviceCode\x12\x16\n" +
 	"\x06secret\x18\x06 \x01(\tR\x06secret\x12/\n" +
 	"\x05extra\x18\a \x03(\v2\x19.device.Device.ExtraEntryR\x05extra\x12\x1c\n" +
-	"\tgatewayId\x18\b \x01(\x03R\tgatewayId\x1a8\n" +
+	"\tgatewayId\x18\b \x01(\x03R\tgatewayId\x12\x18\n" +
+	"\agroupId\x18\t \x01(\x03R\agroupId\x1a8\n" +
 	"\n" +
 	"ExtraEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -805,12 +814,11 @@ const file_device_device_proto_rawDesc = "" +
 	"\x06ONLINE\x10\x01\x12\f\n" +
 	"\bINACTIVE\x10\x02\x12\v\n" +
 	"\aDISABLE\x10\x03\x12\v\n" +
-	"\aUNKNOWN\x10\x042\xf9\x03\n" +
+	"\aUNKNOWN\x10\x042\xf5\x03\n" +
 	"\tRpcDevice\x12+\n" +
-	"\x04Save\x12\x0f.device.Request\x1a\x10.device.Response\"\x00\x12.\n" +
-	"\aConnect\x12\x0f.device.Request\x1a\x10.device.Response\"\x00\x121\n" +
-	"\n" +
-	"Disconnect\x12\x0f.device.Request\x1a\x10.device.Response\"\x00\x120\n" +
+	"\x04Save\x12\x0f.device.Request\x1a\x10.device.Response\"\x00\x12-\n" +
+	"\x06Online\x12\x0f.device.Request\x1a\x10.device.Response\"\x00\x12.\n" +
+	"\aOffline\x12\x0f.device.Request\x1a\x10.device.Response\"\x00\x120\n" +
 	"\tKeepAlive\x12\x0f.device.Request\x1a\x10.device.Response\"\x00\x120\n" +
 	"\tGetStatus\x12\x0f.device.Request\x1a\x10.device.Response\"\x00\x122\n" +
 	"\vQueryByCode\x12\x0f.device.Request\x1a\x10.device.Response\"\x00\x12-\n" +
@@ -855,8 +863,8 @@ var file_device_device_proto_depIdxs = []int32{
 	0,  // 5: device.Response.status:type_name -> device.ConnectStatus
 	1,  // 6: device.Response.device:type_name -> device.Device
 	2,  // 7: device.RpcDevice.Save:input_type -> device.Request
-	2,  // 8: device.RpcDevice.Connect:input_type -> device.Request
-	2,  // 9: device.RpcDevice.Disconnect:input_type -> device.Request
+	2,  // 8: device.RpcDevice.Online:input_type -> device.Request
+	2,  // 9: device.RpcDevice.Offline:input_type -> device.Request
 	2,  // 10: device.RpcDevice.KeepAlive:input_type -> device.Request
 	2,  // 11: device.RpcDevice.GetStatus:input_type -> device.Request
 	2,  // 12: device.RpcDevice.QueryByCode:input_type -> device.Request
@@ -864,8 +872,8 @@ var file_device_device_proto_depIdxs = []int32{
 	4,  // 14: device.RpcDevice.BatchSave:input_type -> device.BatchSaveRequest
 	6,  // 15: device.RpcDevice.BatchKeepAlive:input_type -> device.BatchKeepAliveRequest
 	8,  // 16: device.RpcDevice.Save:output_type -> device.Response
-	8,  // 17: device.RpcDevice.Connect:output_type -> device.Response
-	8,  // 18: device.RpcDevice.Disconnect:output_type -> device.Response
+	8,  // 17: device.RpcDevice.Online:output_type -> device.Response
+	8,  // 18: device.RpcDevice.Offline:output_type -> device.Response
 	8,  // 19: device.RpcDevice.KeepAlive:output_type -> device.Response
 	8,  // 20: device.RpcDevice.GetStatus:output_type -> device.Response
 	8,  // 21: device.RpcDevice.QueryByCode:output_type -> device.Response

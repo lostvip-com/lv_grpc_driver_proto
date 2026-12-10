@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package group;
+option go_package = "github.com/lostvip-com/lv_grpc_driver_proto/group";
+
+// 树形设备分组（厂区→车间→产线等层级结构）
+message Group {
+  int64  id = 1;
+  string name = 2;
+  int64  parentId = 3;   // 父分组ID，0 表示根分组
+  string extra = 4;
+}
+
+message ListGroupsRequest {
+  string traceId = 1;
+  string name = 2;       // 按名称模糊过滤；为空返回全部分组
+}
+
+message ListGroupsResponse {
+  string traceId = 1;
+  string msg = 2;
+  int32  code = 3;
+  bool   success = 4;
+  repeated Group groups = 5;
+}
+
+service RpcGroup {
+  rpc ListGroups(ListGroupsRequest) returns (ListGroupsResponse) {}
+}

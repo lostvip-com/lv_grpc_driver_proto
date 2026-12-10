@@ -20,8 +20,8 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	RpcDevice_Save_FullMethodName           = "/device.RpcDevice/Save"
-	RpcDevice_Connect_FullMethodName        = "/device.RpcDevice/Connect"
-	RpcDevice_Disconnect_FullMethodName     = "/device.RpcDevice/Disconnect"
+	RpcDevice_Online_FullMethodName         = "/device.RpcDevice/Online"
+	RpcDevice_Offline_FullMethodName        = "/device.RpcDevice/Offline"
 	RpcDevice_KeepAlive_FullMethodName      = "/device.RpcDevice/KeepAlive"
 	RpcDevice_GetStatus_FullMethodName      = "/device.RpcDevice/GetStatus"
 	RpcDevice_QueryByCode_FullMethodName    = "/device.RpcDevice/QueryByCode"
@@ -35,8 +35,8 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type RpcDeviceClient interface {
 	Save(ctx context.Context, in *Request, opts ...grpc.CallOption) (*Response, error)
-	Connect(ctx context.Context, in *Request, opts ...grpc.CallOption) (*Response, error)
-	Disconnect(ctx context.Context, in *Request, opts ...grpc.CallOption) (*Response, error)
+	Online(ctx context.Context, in *Request, opts ...grpc.CallOption) (*Response, error)
+	Offline(ctx context.Context, in *Request, opts ...grpc.CallOption) (*Response, error)
 	KeepAlive(ctx context.Context, in *Request, opts ...grpc.CallOption) (*Response, error)
 	GetStatus(ctx context.Context, in *Request, opts ...grpc.CallOption) (*Response, error)
 	QueryByCode(ctx context.Context, in *Request, opts ...grpc.CallOption) (*Response, error)
@@ -63,20 +63,20 @@ func (c *rpcDeviceClient) Save(ctx context.Context, in *Request, opts ...grpc.Ca
 	return out, nil
 }
 
-func (c *rpcDeviceClient) Connect(ctx context.Context, in *Request, opts ...grpc.CallOption) (*Response, error) {
+func (c *rpcDeviceClient) Online(ctx context.Context, in *Request, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
-	err := c.cc.Invoke(ctx, RpcDevice_Connect_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, RpcDevice_Online_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *rpcDeviceClient) Disconnect(ctx context.Context, in *Request, opts ...grpc.CallOption) (*Response, error) {
+func (c *rpcDeviceClient) Offline(ctx context.Context, in *Request, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
-	err := c.cc.Invoke(ctx, RpcDevice_Disconnect_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, RpcDevice_Offline_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -148,8 +148,8 @@ func (c *rpcDeviceClient) BatchKeepAlive(ctx context.Context, in *BatchKeepAlive
 // for forward compatibility.
 type RpcDeviceServer interface {
 	Save(context.Context, *Request) (*Response, error)
-	Connect(context.Context, *Request) (*Response, error)
-	Disconnect(context.Context, *Request) (*Response, error)
+	Online(context.Context, *Request) (*Response, error)
+	Offline(context.Context, *Request) (*Response, error)
 	KeepAlive(context.Context, *Request) (*Response, error)
 	GetStatus(context.Context, *Request) (*Response, error)
 	QueryByCode(context.Context, *Request) (*Response, error)
@@ -169,11 +169,11 @@ type UnimplementedRpcDeviceServer struct{}
 func (UnimplementedRpcDeviceServer) Save(context.Context, *Request) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method Save not implemented")
 }
-func (UnimplementedRpcDeviceServer) Connect(context.Context, *Request) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method Connect not implemented")
+func (UnimplementedRpcDeviceServer) Online(context.Context, *Request) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method Online not implemented")
 }
-func (UnimplementedRpcDeviceServer) Disconnect(context.Context, *Request) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method Disconnect not implemented")
+func (UnimplementedRpcDeviceServer) Offline(context.Context, *Request) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method Offline not implemented")
 }
 func (UnimplementedRpcDeviceServer) KeepAlive(context.Context, *Request) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method KeepAlive not implemented")
@@ -232,38 +232,38 @@ func _RpcDevice_Save_Handler(srv interface{}, ctx context.Context, dec func(inte
 	return interceptor(ctx, in, info, handler)
 }
 
-func _RpcDevice_Connect_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _RpcDevice_Online_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Request)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(RpcDeviceServer).Connect(ctx, in)
+		return srv.(RpcDeviceServer).Online(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: RpcDevice_Connect_FullMethodName,
+		FullMethod: RpcDevice_Online_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RpcDeviceServer).Connect(ctx, req.(*Request))
+		return srv.(RpcDeviceServer).Online(ctx, req.(*Request))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _RpcDevice_Disconnect_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _RpcDevice_Offline_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Request)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(RpcDeviceServer).Disconnect(ctx, in)
+		return srv.(RpcDeviceServer).Offline(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: RpcDevice_Disconnect_FullMethodName,
+		FullMethod: RpcDevice_Offline_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RpcDeviceServer).Disconnect(ctx, req.(*Request))
+		return srv.(RpcDeviceServer).Offline(ctx, req.(*Request))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -388,12 +388,12 @@ var RpcDevice_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _RpcDevice_Save_Handler,
 		},
 		{
-			MethodName: "Connect",
-			Handler:    _RpcDevice_Connect_Handler,
+			MethodName: "Online",
+			Handler:    _RpcDevice_Online_Handler,
 		},
 		{
-			MethodName: "Disconnect",
-			Handler:    _RpcDevice_Disconnect_Handler,
+			MethodName: "Offline",
+			Handler:    _RpcDevice_Offline_Handler,
 		},
 		{
 			MethodName: "KeepAlive",

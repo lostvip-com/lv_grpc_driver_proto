@@ -9,4 +9,4 @@ lint:
 
 # 对比上一个 tag，检查协议破坏性变更
 breaking:
-	buf breaking --against ".git#tag=v1.6.0"
+	buf breaking --against ".git#tag=v1.7.0"
